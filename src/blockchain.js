@@ -122,7 +122,7 @@ function getAdjustedDifficulty(aBlockchain) {
         return prevAdjustmentBlock.header.difficulty + 1;
     }
     else if (timeTaken > timeExpected * 2) {
-        return prevAdjustmentBlock.header.difficulty - 1;
+        return Math.max(0, prevAdjustmentBlock.header.difficulty - 1);
     }
     else {
         return prevAdjustmentBlock.header.difficulty;

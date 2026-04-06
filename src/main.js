@@ -11,18 +11,38 @@ import { json } from "body-parser";
 const http_port = process.env.HTTP_PORT || 3001;
 const initialPeers = process.env.PEERS ? process.env.PEERS.split(',') : [];
 
+function serializeBlock(block) {
+    return {
+        header: {
+            version: block.header.version,
+            index: block.header.index,
+            previousHash: block.header.previousHash,
+            timestamp: block.header.timestamp,
+            merkleRoot: block.header.merkleRoot,
+            difficulty: block.header.difficulty,
+            nonce: block.header.nonce
+        },
+        data: block.data
+    };
+}
+
+function serializeBlockchain(aBlockchain) {
+    const blocks = aBlockchain.blocks || aBlockchain._blocks || [];
+    return blocks.map(serializeBlock);
+}
+
 function initHttpServer() {
     const app = express();
     app.use(cors());
     app.use(json());
 
     app.get("/blocks", function (req, res) {
-        res.send(getBlockchain());
+        res.send(serializeBlockchain(getBlockchain()));
     });
     app.get('/block/:number', function (req, res) {
         try {
             const targetBlock = getBlockchain().indexWith(req.params.number);
-            res.send(targetBlock);
+            res.send(serializeBlock(targetBlock));
         }
         catch (err) {
             res.status(400).send('Bad Request');
